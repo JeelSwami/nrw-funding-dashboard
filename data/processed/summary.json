@@ -1,43 +1,43 @@
 {
-  "built_utc": "2026-10-03T10:51:54+00:00",
+  "built_utc": "2026-11-03T13:19:19+00:00",
   "provenance": {
     "HORIZON": {
       "url": "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip",
       "file": "cordis-HORIZONprojects-csv.zip",
-      "retrieved_utc": "2026-10-03T10:51:37+00:00",
-      "last_modified": "Tue, 22 Sep 2026 07:47:28 GMT",
-      "etag": "\"6ab23290-2332fc6\"",
-      "content_length": "36908998"
+      "retrieved_utc": "2026-11-03T13:19:06+00:00",
+      "last_modified": "Thu, 08 Oct 2026 15:43:14 GMT",
+      "etag": "\"6ac7ba12-23c5a20\"",
+      "content_length": "37509664"
     },
     "H2020": {
       "url": "https://cordis.europa.eu/data/cordis-h2020projects-csv.zip",
       "file": "cordis-h2020projects-csv.zip",
-      "retrieved_utc": "2026-10-03T10:51:47+00:00",
-      "last_modified": "Tue, 22 Sep 2026 07:46:58 GMT",
-      "etag": "\"6ab23272-34a9432\"",
-      "content_length": "55219250"
+      "retrieved_utc": "2026-11-03T13:19:13+00:00",
+      "last_modified": "Thu, 08 Oct 2026 15:42:24 GMT",
+      "etag": "\"6ac7b9e0-34b0036\"",
+      "content_length": "55246902"
     }
   },
-  "german_participations": 37084,
-  "nrw_participations": 6689,
+  "german_participations": 37307,
+  "nrw_participations": 6737,
   "nrw_matched_by_city_fallback": 10,
-  "land_nuts_plz_conflicts": 3910,
-  "nrw_recovered_from_nuts_conflicts": 1439,
-  "nrw_recovered_ec_eur": 1146995286.1999998,
-  "coords_repaired": 4516,
-  "german_rows_without_land": 243,
-  "nrw_projects": 5113,
-  "nrw_organisations": 1129,
-  "nrw_ec_contribution_eur": 3713105879.3799996,
-  "german_ec_contribution_eur": 20005316609.34,
+  "land_nuts_plz_conflicts": 2114,
+  "nrw_recovered_from_nuts_conflicts": 1464,
+  "nrw_recovered_ec_eur": 1155401910.07,
+  "coords_repaired": 2376,
+  "german_rows_without_land": 231,
+  "nrw_projects": 5148,
+  "nrw_organisations": 1141,
+  "nrw_ec_contribution_eur": 3737399929.3799996,
+  "german_ec_contribution_eur": 20142420421.83,
   "by_programme": {
     "Horizon 2020": {
-      "nrw_participations": 3839,
-      "nrw_ec_contribution_eur": 1880646713.1399999
+      "nrw_participations": 3841,
+      "nrw_ec_contribution_eur": 1881095056.39
     },
     "Horizon Europe": {
-      "nrw_participations": 2850,
-      "nrw_ec_contribution_eur": 1832459166.24
+      "nrw_participations": 2896,
+      "nrw_ec_contribution_eur": 1856304872.99
     }
   }
 }

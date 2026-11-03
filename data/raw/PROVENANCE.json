@@ -2,17 +2,17 @@
   "HORIZON": {
     "url": "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip",
     "file": "cordis-HORIZONprojects-csv.zip",
-    "retrieved_utc": "2026-10-03T10:51:37+00:00",
-    "last_modified": "Tue, 22 Sep 2026 07:47:28 GMT",
-    "etag": "\"6ab23290-2332fc6\"",
-    "content_length": "36908998"
+    "retrieved_utc": "2026-11-03T13:19:06+00:00",
+    "last_modified": "Thu, 08 Oct 2026 15:43:14 GMT",
+    "etag": "\"6ac7ba12-23c5a20\"",
+    "content_length": "37509664"
   },
   "H2020": {
     "url": "https://cordis.europa.eu/data/cordis-h2020projects-csv.zip",
     "file": "cordis-h2020projects-csv.zip",
-    "retrieved_utc": "2026-10-03T10:51:47+00:00",
-    "last_modified": "Tue, 22 Sep 2026 07:46:58 GMT",
-    "etag": "\"6ab23272-34a9432\"",
-    "content_length": "55219250"
+    "retrieved_utc": "2026-11-03T13:19:13+00:00",
+    "last_modified": "Thu, 08 Oct 2026 15:42:24 GMT",
+    "etag": "\"6ac7b9e0-34b0036\"",
+    "content_length": "55246902"
   }
 }
