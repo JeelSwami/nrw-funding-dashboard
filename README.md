@@ -12,14 +12,16 @@
 
 **Deployed at: [nrw-funding-dashboard.streamlit.app](https://nrw-funding-dashboard.streamlit.app)**
 
-An interactive dashboard tracing every EU research grant that reached an
-organisation in North Rhine-Westphalia (NRW) under Horizon 2020 (2014–2020)
+An interactive dashboard of the EU research grants awarded to
+organisations in North Rhine-Westphalia (NRW) under Horizon 2020 (2014–2020)
 and Horizon Europe (2021–2027), built from the official CORDIS bulk datasets
 of the EU Publications Office.
 
-At the August 2026 data snapshot, the two framework programmes committed
-**€3.71 billion** to **1,128 NRW organisations** across **5,097 projects**,
-which is **18.6 %** of the €19.9 billion that went to Germany as a whole.
+At the November 2026 data snapshot (CORDIS files dated 10 November 2026),
+the two framework programmes had committed €3.76 billion to 1,147 NRW
+organisations across 5,187 projects, which is 18.5 % of the €20.3 billion
+that went to Germany as a whole. The current values are in
+`data/processed/summary.json`.
 Köln leads
 the state (helped by DLR's legal seat there), followed by Bonn, Aachen and
 Jülich; natural sciences and engineering together account for over half of
@@ -36,7 +38,7 @@ the field-attributed funding.
 ```
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python src/fetch_cordis.py      # ~92 MB from cordis.europa.eu
+python src/fetch_cordis.py      # ~94 MB from cordis.europa.eu
 python src/build_dataset.py
 streamlit run app.py
 ```
@@ -49,11 +51,11 @@ table view for every chart.
 
 | Source | Coverage | Link |
 |---|---|---|
-| CORDIS – EU research projects under Horizon Europe | 2021–2027 | [data.europa.eu](https://data.europa.eu/data/datasets/cordis-eu-research-projects-under-horizon-europe-2021-2027) |
-| CORDIS – EU research projects under Horizon 2020 | 2014–2020 | [data.europa.eu](https://data.europa.eu/data/datasets/cordish2020projects) |
-| Eurostat – population on 1 January by NUTS region (demo_r_d2jan) | Länder populations | [ec.europa.eu/eurostat](https://ec.europa.eu/eurostat/databrowser/product/view/demo_r_d2jan) |
-| DFG Förderatlas 2024 – awards by university and by Land | DFG awards 2020–2022 | [foerderatlas.dfg.de](https://foerderatlas.dfg.de/daten/) |
-| GeoNames – postal code register (DE) | postcode-to-Land mapping, centroids | [geonames.org](https://download.geonames.org/export/zip/) |
+| CORDIS: EU research projects under Horizon Europe | 2021–2027 | [data.europa.eu](https://data.europa.eu/data/datasets/cordis-eu-research-projects-under-horizon-europe-2021-2027) |
+| CORDIS: EU research projects under Horizon 2020 | 2014–2020 | [data.europa.eu](https://data.europa.eu/data/datasets/cordish2020projects) |
+| Eurostat: population on 1 January by NUTS region (demo_r_d2jan) | Länder populations | [ec.europa.eu/eurostat](https://ec.europa.eu/eurostat/databrowser/product/view/demo_r_d2jan) |
+| DFG Förderatlas 2024: awards by university and by Land | DFG awards 2020–2022 | [foerderatlas.dfg.de](https://foerderatlas.dfg.de/daten/) |
+| GeoNames: postal code register (DE) | postcode-to-Land mapping, centroids | [geonames.org](https://download.geonames.org/export/zip/) |
 
 The CORDIS datasets are published by the EU Publications Office; reuse is
 permitted under [Commission Decision 2011/833/EU](http://data.europa.eu/eli/dec/2011/833/oj)
@@ -75,34 +77,36 @@ traces to an exact snapshot of the source.
 
 A GitHub Actions workflow ([data-refresh.yml](.github/workflows/data-refresh.yml))
 re-runs the pipeline on the 3rd of every month and commits the rebuilt
-dataset only when the sources actually changed; the push triggers an
+dataset only when its summary statistics changed; the push triggers an
 automatic redeployment of the live app.
 
 ## Methodology
 
-- **Unit of analysis.** One row is one *participation*: one organisation's
+- Unit of analysis. One row is one *participation*: one organisation's
   role in one project. An organisation active in ten projects contributes ten
   rows. Figures aggregate `ecContribution`, the EU's committed financial
   contribution to that participant.
-- **Land attribution.** Each row's Eurostat NUTS code is cross-validated
+- Land attribution. Each row's Eurostat NUTS code is cross-validated
   against the postal code of the registered address, resolved through the
   [GeoNames postal register](https://download.geonames.org/export/zip/)
   (CC BY 4.0). When they agree the NUTS code stands; when they disagree the
   postal code wins, because some CORDIS releases carry corrupted NUTS codes
   and geolocations (the August 2026 release stamped organisations from Köln,
-  Jülich and München as Berlin). Coordinates further than ~0.7° from the
-  postcode centroid are likewise replaced by that centroid. Rows with
+  Jülich and München as Berlin). Coordinates whose latitude and
+  longitude differences from the postcode centroid sum to more than 0.7° are
+  likewise replaced by that centroid. Rows with
   neither signal fall back to a city-name match; the method used is
-  recorded per row, and rows with no usable signal (<1 %) are excluded.
-  A validation step (`src/validate_build.py`) additionally blocks any
+  recorded per row, and rows with no usable signal (<1 %) are assigned to no
+  Land and stay in the German total.
+  A validation step (`src/validate_build.py`) blocks any
   automated refresh whose totals move implausibly against the previous
   release.
-- **Fields of science.** EuroSciVoc tags classify projects, not
+- Fields of science. EuroSciVoc tags classify projects, not
   participations, and a project usually carries several tags. Field totals
   therefore split each participation's contribution equally across its
   project's distinct top-level fields, so they sum to the overall total
   instead of double-counting.
-- **DFG comparison.** DFG figures come from the published Förderatlas 2024
+- DFG comparison. DFG figures come from the published Förderatlas 2024
   tables (© Deutsche Forschungsgemeinschaft) covering awards 2020–2022; the
   EU side counts contributions committed to projects starting in the same
   window. University hospitals are counted with their university on both
@@ -113,7 +117,7 @@ automatic redeployment of the live app.
 
 - Contributions are commitments at grant signature, not final payments.
 - Multi-site organisations are counted at the address registered for the
-  participation, usually the legal seat. DLR's roughly €660 m, for example,
+  participation, usually the legal seat. DLR's roughly €650 m, for example,
   are credited to Köln although its institutes span Germany.
 - Horizon Europe is a running programme; recent start years are incomplete
   by construction and grow with every CORDIS release.
@@ -136,6 +140,6 @@ data/processed/           Parquet files + machine-generated build summary
 
 ## Roadmap
 
-- **Project-level DFG data.** The dashboard compares DFG and EU funding
+- Project-level DFG data. The dashboard compares DFG and EU funding
   using the published Förderatlas 2024 tables; project-level DFG analysis
   waits on GEPRIS offering machine-readable bulk access.

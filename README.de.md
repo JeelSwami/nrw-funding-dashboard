@@ -12,18 +12,19 @@
 
 **Live-Demo: [nrw-funding-dashboard.streamlit.app](https://nrw-funding-dashboard.streamlit.app)**
 
-Ein interaktives Dashboard, das jede EU-Forschungsförderung nachzeichnet, die
-unter Horizon 2020 (2014–2020) und Horizon Europe (2021–2027) an
-Einrichtungen in Nordrhein-Westfalen (NRW) geflossen ist, aufgebaut aus den
+Ein interaktives Dashboard zu den EU-Forschungsfördermitteln, die unter
+Horizon 2020 (2014–2020) und Horizon Europe (2021–2027) Einrichtungen in
+Nordrhein-Westfalen (NRW) zugesagt wurden, aufgebaut aus den
 offiziellen CORDIS-Datensätzen des Amts für Veröffentlichungen der EU.
 
-Zum Datenstand August 2026 haben die beiden Rahmenprogramme
-**3,71 Mrd. €** für **1.128 NRW-Einrichtungen** in **5.097 Projekten**
-zugesagt, das sind **18,6 %** der 19,9 Mrd. €, die insgesamt nach
-Deutschland gingen. Köln führt die Rangliste an (begünstigt durch den Rechtssitz des
+Zum Datenstand November 2026 (CORDIS-Dateien vom 10. November 2026) haben
+die beiden Rahmenprogramme 3,76 Mrd. € für 1.147 NRW-Einrichtungen in
+5.187 Projekten zugesagt, das sind 18,5 % der 20,3 Mrd. €, die insgesamt
+nach Deutschland gingen. Die aktuellen Werte stehen in
+`data/processed/summary.json`. Köln führt die Rangliste an (begünstigt durch den Rechtssitz des
 DLR), gefolgt von Bonn, Aachen und Jülich; Natur- und
 Ingenieurwissenschaften vereinen zusammen mehr als die Hälfte der nach
-Wissenschaftsfeldern zugeordneten Mittel.
+Wissenschaftsfeldern zugeordneten Mittel auf sich.
 
 ![Dashboard-Übersicht: Filter, Kennzahlen und Förderung nach Startjahr](docs/screenshot-overview.png)
 
@@ -36,7 +37,7 @@ Wissenschaftsfeldern zugeordneten Mittel.
 ```
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python src/fetch_cordis.py      # ~92 MB von cordis.europa.eu
+python src/fetch_cordis.py      # ~94 MB von cordis.europa.eu
 python src/build_dataset.py
 streamlit run app.py
 ```
@@ -49,11 +50,11 @@ CORDIS-Projektseiten sowie eine optionale Tabellenansicht zu jedem Diagramm.
 
 | Quelle | Abdeckung | Link |
 |---|---|---|
-| CORDIS – EU-Forschungsprojekte unter Horizon Europe | 2021–2027 | [data.europa.eu](https://data.europa.eu/data/datasets/cordis-eu-research-projects-under-horizon-europe-2021-2027) |
-| CORDIS – EU-Forschungsprojekte unter Horizon 2020 | 2014–2020 | [data.europa.eu](https://data.europa.eu/data/datasets/cordish2020projects) |
-| Eurostat – Bevölkerung am 1. Januar nach NUTS-Regionen (demo_r_d2jan) | Bevölkerung der Länder | [ec.europa.eu/eurostat](https://ec.europa.eu/eurostat/databrowser/product/view/demo_r_d2jan) |
-| DFG-Förderatlas 2024 – Bewilligungen nach Hochschulen und Ländern | DFG-Bewilligungen 2020–2022 | [foerderatlas.dfg.de](https://foerderatlas.dfg.de/daten/) |
-| GeoNames – Postleitzahlenregister (DE) | PLZ-Bundesland-Zuordnung, Zentroide | [geonames.org](https://download.geonames.org/export/zip/) |
+| CORDIS: EU-Forschungsprojekte unter Horizon Europe | 2021–2027 | [data.europa.eu](https://data.europa.eu/data/datasets/cordis-eu-research-projects-under-horizon-europe-2021-2027) |
+| CORDIS: EU-Forschungsprojekte unter Horizon 2020 | 2014–2020 | [data.europa.eu](https://data.europa.eu/data/datasets/cordish2020projects) |
+| Eurostat: Bevölkerung am 1. Januar nach NUTS-Regionen (demo_r_d2jan) | Bevölkerung der Länder | [ec.europa.eu/eurostat](https://ec.europa.eu/eurostat/databrowser/product/view/demo_r_d2jan) |
+| DFG-Förderatlas 2024: Bewilligungen nach Hochschulen und Ländern | DFG-Bewilligungen 2020–2022 | [foerderatlas.dfg.de](https://foerderatlas.dfg.de/daten/) |
+| GeoNames: Postleitzahlenregister (DE) | PLZ-Bundesland-Zuordnung, Zentroide | [geonames.org](https://download.geonames.org/export/zip/) |
 
 Die CORDIS-Datensätze werden vom Amt für Veröffentlichungen der EU
 publiziert; die Weiterverwendung ist gemäß
@@ -78,35 +79,37 @@ Quelle zurückführbar ist.
 
 Ein GitHub-Actions-Workflow ([data-refresh.yml](.github/workflows/data-refresh.yml))
 führt die Pipeline am 3. jedes Monats erneut aus und committet den neu
-aufgebauten Datensatz nur dann, wenn sich die Quellen tatsächlich geändert
+aufgebauten Datensatz nur dann, wenn sich seine Kennzahlen geändert
 haben; der Push löst automatisch ein erneutes Deployment der Live-App aus.
 
 ## Methodik
 
-- **Untersuchungseinheit.** Eine Zeile ist eine *Beteiligung*: die Rolle
+- Untersuchungseinheit. Eine Zeile ist eine *Beteiligung*: die Rolle
   einer Einrichtung in einem Projekt. Eine Einrichtung mit zehn Projekten
   trägt zehn Zeilen bei. Die Kennzahlen aggregieren `ecContribution`, den
-  zugesagten EU-Finanzbeitrag an die jeweilige Beteiligte.
-- **Länderzuordnung.** Der Eurostat-NUTS-Code jeder Zeile wird gegen die
-  Postleitzahl der registrierten Adresse validiert, aufgelöst über das
+  zugesagten EU-Finanzbeitrag an die jeweilige Einrichtung.
+- Länderzuordnung. Der Eurostat-NUTS-Code jeder Zeile wird mit der
+  Postleitzahl der registrierten Adresse abgeglichen, aufgelöst über das
   [GeoNames-Postleitzahlenregister](https://download.geonames.org/export/zip/)
   (CC BY 4.0). Stimmen beide überein, gilt der NUTS-Code; bei Widerspruch
   gewinnt die Postleitzahl, denn manche CORDIS-Versionen enthalten
   fehlerhafte NUTS-Codes und Geokoordinaten (die Version vom August 2026
-  ordnete Einrichtungen aus Köln, Jülich und München Berlin zu). Koordinaten, die
-  mehr als ~0,7° vom PLZ-Zentroid abweichen, werden ebenfalls durch das
-  Zentroid ersetzt. Zeilen ohne beide Signale fallen auf einen Abgleich des
+  ordnete Einrichtungen aus Köln, Jülich und München Berlin zu). Koordinaten, deren
+  Abweichungen in Breite und Länge vom PLZ-Zentroid zusammen mehr als 0,7°
+  betragen, werden ebenfalls durch das Zentroid ersetzt. Zeilen, denen beide
+  Signale fehlen, fallen auf einen Abgleich des
   Städtenamens zurück; die verwendete Methode wird je Zeile protokolliert,
-  und Zeilen ohne verwertbares Signal (<1 %) werden ausgeschlossen. Ein
-  Validierungsschritt (`src/validate_build.py`) blockiert zudem jede
+  und Zeilen ohne verwertbares Signal (<1 %) werden keinem Land zugeordnet
+  und bleiben in der deutschen Gesamtsumme. Ein
+  Validierungsschritt (`src/validate_build.py`) blockiert jede
   automatische Aktualisierung, deren Summen unplausibel von der vorherigen
   Version abweichen.
-- **Wissenschaftsfelder.** EuroSciVoc klassifiziert Projekte, nicht
+- Wissenschaftsfelder. EuroSciVoc klassifiziert Projekte, nicht
   Beteiligungen, und ein Projekt trägt meist mehrere Zuordnungen.
   Feldsummen teilen daher den Beitrag jeder Beteiligung gleichmäßig auf die
   obersten Wissenschaftsfelder ihres Projekts auf, sodass sie sich ohne
   Doppelzählung zur Gesamtsumme addieren.
-- **DFG-Vergleich.** Die DFG-Zahlen stammen aus den veröffentlichten
+- DFG-Vergleich. Die DFG-Zahlen stammen aus den veröffentlichten
   Tabellen des Förderatlas 2024 (© Deutsche Forschungsgemeinschaft) und
   umfassen Bewilligungen 2020–2022; die EU-Seite zählt Zusagen für Projekte
   mit Start im selben Zeitraum. Universitätsklinika werden auf beiden
@@ -119,10 +122,10 @@ haben; der Push löst automatisch ein erneutes Deployment der Live-App aus.
 - Beiträge sind Zusagen bei Vertragsunterzeichnung, keine endgültigen
   Zahlungen.
 - Einrichtungen mit mehreren Standorten werden an der registrierten Adresse
-  gezählt, in der Regel dem Rechtssitz. Die rund 660 Mio. € des DLR etwa
+  gezählt, in der Regel dem Rechtssitz. Die rund 650 Mio. € des DLR etwa
   werden Köln zugerechnet, obwohl seine Institute über ganz Deutschland
   verteilt sind.
-- Horizon Europe läuft noch; junge Startjahre sind systembedingt
+- Horizon Europe läuft noch; die jüngsten Startjahre sind systembedingt
   unvollständig und wachsen mit jeder CORDIS-Version.
 
 ## Aufbau des Repositoriums
@@ -143,7 +146,7 @@ data/processed/           Parquet-Dateien + generierte Build-Zusammenfassung
 
 ## Ausblick
 
-- **DFG-Daten auf Projektebene.** Das Dashboard vergleicht DFG- und
+- DFG-Daten auf Projektebene. Das Dashboard vergleicht DFG- und
   EU-Förderung anhand der veröffentlichten Förderatlas-2024-Tabellen; eine
   Analyse auf Projektebene setzt voraus, dass GEPRIS einen
   maschinenlesbaren Massenzugang anbietet.
